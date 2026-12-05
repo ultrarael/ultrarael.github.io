@@ -1,0 +1,43 @@
+<!--
+Website (initial) developed by JakeDRavioli
+jakedravioli.vecshift.co.uk
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>alcrosia - synthware.cc</title>
+
+  <!-- favicon (the synthware sigil) -->
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/images/favicon.png" type="image/png">
+
+  <!-- this page is just a video, so it gets its own tiny style -->
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #000;
+    }
+
+    /* fills the whole screen, keeps the video's shape (black bars if needed) */
+    video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- paths start with / so they work from inside this folder -->
+  <video controls playsinline preload="auto">
+    <source src="/videos/alcrosian_style.mp4" type="video/mp4">
+    Your browser can't play this video. <a href="/videos/alcrosian_style.mp4">Download it instead.</a>
+  </video>
+
+</body>
+</html>
