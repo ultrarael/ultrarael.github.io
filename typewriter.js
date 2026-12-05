@@ -19,7 +19,8 @@ const phrases = [
   "Thanks.",
   "I remember that.",
   "So easy.",
-  "House music."
+  "House music.",
+  { text: "* heya.", style: "sans" }
 ];
 
 // 15% of the time you just get one of these instead
@@ -49,6 +50,10 @@ const rarePhrases = [
   "crash this",
 ];
 
+// changes every day by itself
+const todayText = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+rarePhrases.push("today is " + todayText + ".");
+
 const rareChance = 0.15;
 const typeSpeed = 80;     // ms per letter typed
 const deleteSpeed = 40;   // ms per letter deleted
@@ -61,12 +66,25 @@ function pickRandom(list) {
   return list[Math.floor(Math.random() * list.length)];
 }
 
+const quoteEl = typewriterEl ? typewriterEl.parentElement : null;
+
+// a line is either plain text or { text, style: "sans" } for the comic sans one
+function textOf(entry) {
+  return typeof entry === "string" ? entry : entry.text;
+}
+
+function applyStyle(entry) {
+  quoteEl.classList.toggle("sans", typeof entry !== "string" && entry.style === "sans");
+}
+
 let phraseIndex = Math.floor(Math.random() * phrases.length);
 let charIndex = 0;
 let isDeleting = false;
 
 function typeLoop() {
-  const phrase = phrases[phraseIndex % phrases.length];
+  const entry = phrases[phraseIndex % phrases.length];
+  const phrase = textOf(entry);
+  applyStyle(entry);
 
   charIndex += isDeleting ? -1 : 1;
   typewriterEl.textContent = phrase.substring(0, charIndex);
@@ -91,7 +109,9 @@ if (typewriterEl) {
   if (Math.random() < rareChance) {
     typewriterEl.textContent = pickRandom(rarePhrases);
   } else if (reducedMotion) {
-    typewriterEl.textContent = pickRandom(phrases);
+    const entry = pickRandom(phrases);
+    applyStyle(entry);
+    typewriterEl.textContent = textOf(entry);
   } else {
     setTimeout(typeLoop, 600);
   }
