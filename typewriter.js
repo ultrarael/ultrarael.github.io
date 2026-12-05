@@ -19,7 +19,8 @@ const phrases = [
   "Thanks.",
   "I remember that.",
   "So easy.",
-  "House music."
+  "House music.",
+  "Thou efforts are merely futile, foolish ones."
 ];
 
 // 15% of the time you just get one of these instead
@@ -47,6 +48,8 @@ const rarePhrases = [
   "1 css plz?",
   "have you heard of the great gassy god?",
   "crash this",
+  "you've been busy huh?",
+  "rtkiotk9o329ykti30o2-0=3450p-;6y0-317yl0-13o0l5uk0oi9"
 ];
 
 const rareChance = 0.15;
