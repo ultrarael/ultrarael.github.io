@@ -1,0 +1,309 @@
+<!-- i regret everything -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>incognitro - synthware.cc</title>
+
+  <link rel="icon" href="/images/circleofdevilation.ico" sizes="48x48">
+  <link rel="icon" href="/images/circleofdevilation-256.png" type="image/png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Michroma&display=swap" rel="stylesheet">
+
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #000;
+      overflow: hidden;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .gate {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      cursor: pointer;
+      background: #000;
+      color: rgb(255, 50, 32);
+      transition: opacity 0.4s;
+    }
+
+    .gate.gone {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .sigil {
+      width: min(40vw, 9rem);
+      height: auto;
+      filter: drop-shadow(0 0 1.2rem rgba(255, 50, 32, 0.45));
+      transition: filter 0.2s;
+    }
+
+    .gate:hover .sigil,
+    .gate:focus-visible .sigil {
+      filter: drop-shadow(0 0 1.6rem rgba(255, 50, 32, 0.8)) brightness(1.2);
+    }
+
+    .gate:focus-visible {
+      outline: 4px solid rgb(255, 50, 32);
+      outline-offset: -1rem;
+    }
+
+    .gate-text {
+      font-family: "Michroma", sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+    }
+
+    .gate-text::after {
+      content: "";
+      display: inline-block;
+      width: 0.55em;
+      height: 1em;
+      margin-left: 0.4em;
+      vertical-align: -0.15em;
+      background: rgb(255, 50, 32);
+      animation: blink 1s steps(1) infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    .stage {
+      position: fixed;
+      inset: 0;
+      background: #000;
+    }
+
+    .stage img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .rain {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .drop {
+      position: absolute;
+      top: -9rem;
+      height: auto;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(calc(100vh + 10rem)) rotate(var(--spin)); }
+    }
+
+    .rain.frozen .drop {
+      animation-play-state: paused;
+    }
+
+    .crash {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: #000;
+    }
+
+    .crash img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .crash-text {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 6vh;
+      margin: 0;
+      padding: 0 1rem;
+      text-align: center;
+      font-family: "Comic Sans MS", "Comic Sans", "Chalkboard SE", cursive;
+      font-size: clamp(1.4rem, 5vw, 3.2rem);
+      font-weight: bold;
+      color: #fff;
+      text-shadow:
+        -3px -3px 0 #000, 3px -3px 0 #000,
+        -3px 3px 0 #000, 3px 3px 0 #000,
+        0 4px 8px #000;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .gate-text::after { animation: none; }
+      .gate { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <button type="button" class="gate" id="gate" aria-label="Click to play">
+    <img src="/images/circleofdevilation-256.png" alt="" class="sigil">
+    <span class="gate-text">click to play</span>
+  </button>
+
+  <div class="stage" id="stage" hidden>
+    <img id="gif" alt="">
+    <img id="frozen" alt="" hidden>
+  </div>
+
+  <div class="rain" id="rain"></div>
+
+  <div class="crash" id="crash" hidden>
+    <img id="crashImg" alt="">
+    <p class="crash-text">this website has crashed. close it now</p>
+  </div>
+
+  <noscript>this page needs javascript on.</noscript>
+
+  <script>
+    const FREEZE_AT = 3100;
+    const CRASH_AT = 7600;
+
+    const SONG_CLIP = "/audios/nightmare_system_clip.mp3";
+
+    const gate = document.getElementById("gate");
+    const stage = document.getElementById("stage");
+    const gif = document.getElementById("gif");
+    const frozen = document.getElementById("frozen");
+    const rain = document.getElementById("rain");
+    const crash = document.getElementById("crash");
+    const crashImg = document.getElementById("crashImg");
+
+    const laugh = new Audio();
+    const music = new Audio();
+    const shatter = new Audio();
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let rainTimer;
+    let stutterTimer;
+
+    function wait(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    function random(min, max) {
+      return min + Math.random() * (max - min);
+    }
+
+    function spawnDrop() {
+      const drop = document.createElement("img");
+      const size = random(3, 7);
+
+      drop.src = "/images/incog.png";
+      drop.alt = "";
+      drop.className = "drop";
+      drop.style.width = size + "rem";
+      drop.style.left = random(-3, 100) + "vw";
+      drop.style.animationDuration = random(2.2, 4.5) + "s";
+      drop.style.setProperty("--spin", random(-540, 540) + "deg");
+
+      drop.addEventListener("animationend", () => drop.remove());
+      rain.appendChild(drop);
+    }
+
+    function startRain() {
+      if (reducedMotion) return;
+      rainTimer = setInterval(spawnDrop, 110);
+    }
+
+    function stopRain() {
+      clearInterval(rainTimer);
+      rain.remove();
+    }
+
+    function freeze() {
+      frozen.hidden = false;
+      gif.hidden = true;
+
+      clearInterval(rainTimer);
+      rain.classList.add("frozen");
+
+      const stuckAt = music.currentTime;
+      function glitch() {
+        music.currentTime = stuckAt;
+        stutterTimer = setTimeout(glitch, random(70, 160));
+      }
+      glitch();
+    }
+
+    function crashSite() {
+      clearTimeout(stutterTimer);
+      music.pause();
+      laugh.pause();
+      stopRain();
+
+      stage.hidden = true;
+      crash.hidden = false;
+      shatter.play().catch(() => {});
+    }
+
+    gate.addEventListener("click", async () => {
+      gate.disabled = true;
+
+      gif.src = "/images/incognitroarrives.gif";
+      frozen.src = "/images/incognitroarrives-frozen.png";
+      crashImg.src = "/images/crash.jpg";
+      new Image().src = "/images/incog.png";
+      laugh.src = "/audios/heheahahahaaha.ogg";
+      shatter.src = "/audios/glass-shatter.mp3";
+      shatter.load();
+
+      async function loadSong() {
+        try {
+          const blob = await (await fetch(SONG_CLIP)).blob();
+          music.src = URL.createObjectURL(blob);
+        } catch (error) {
+          music.src = SONG_CLIP;
+        }
+      }
+
+      await Promise.race([
+        Promise.all([gif.decode().catch(() => {}), frozen.decode().catch(() => {}), loadSong()]),
+        wait(4000)
+      ]);
+
+      gate.classList.add("gone");
+      setTimeout(() => gate.remove(), 400);
+
+      stage.hidden = false;
+
+      laugh.play().catch(() => {});
+      music.play().catch(() => {});
+      startRain();
+
+      setTimeout(freeze, FREEZE_AT);
+      setTimeout(crashSite, CRASH_AT);
+    });
+  </script>
+
+</body>
+</html>
