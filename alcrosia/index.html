@@ -14,12 +14,36 @@ jakedravioli.vecshift.co.uk
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/images/favicon.png" type="image/png">
 
-  <!-- this page is just a video, so it gets its own tiny style -->
+  <!-- link preview / embed (discord plays the video right in chat from these) -->
+  <!-- everything here has to be a full link, and it only works once the site is live -->
+  <meta property="og:type" content="video.other">
+  <meta property="og:site_name" content="synthware.cc">
+  <meta property="og:title" content="alcrosia">
+  <meta property="og:url" content="https://synthware.cc/alcrosia/">
+  <meta property="og:image" content="https://synthware.cc/images/death.png">
+  <meta property="og:video" content="https://synthware.cc/videos/alcrosian_style.mp4">
+  <meta property="og:video:secure_url" content="https://synthware.cc/videos/alcrosian_style.mp4">
+  <meta property="og:video:type" content="video/mp4">
+  <meta property="og:video:width" content="1330">
+  <meta property="og:video:height" content="720">
+  <meta name="theme-color" content="#4682b4">
+
+  <!-- font for the click to play text -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Michroma&display=swap" rel="stylesheet">
+
+  <!-- this page gets its own tiny style -->
   <style>
     html, body {
       margin: 0;
       height: 100%;
       background: #000;
+    }
+
+    /* the hidden attribute has to win over display rules below */
+    [hidden] {
+      display: none !important;
     }
 
     /* fills the whole screen, keeps the video's shape (black bars if needed) */
@@ -29,15 +53,104 @@ jakedravioli.vecshift.co.uk
       height: 100%;
       object-fit: contain;
     }
+
+    /* click to play screen (covers everything until you click) */
+    .gate {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      cursor: pointer;
+      background: #000;
+      color: rgb(70, 130, 180);
+      transition: opacity 0.4s;
+    }
+
+    .gate.gone {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .sigil {
+      width: min(40vw, 9rem);
+      height: auto;
+      transition: filter 0.2s;
+    }
+
+    .gate:hover .sigil,
+    .gate:focus-visible .sigil {
+      filter: brightness(1.25);
+    }
+
+    .gate:focus-visible {
+      outline: 4px solid rgb(70, 130, 180);
+      outline-offset: -1rem;
+    }
+
+    .gate-text {
+      font-family: "Michroma", sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+    }
+
+    /* blinking block after the text, same as the logo on the main site */
+    .gate-text::after {
+      content: "";
+      display: inline-block;
+      width: 0.55em;
+      height: 1em;
+      margin-left: 0.4em;
+      vertical-align: -0.15em;
+      background: rgb(70, 130, 180);
+      animation: blink 1s steps(1) infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .gate-text::after { animation: none; }
+      .gate { transition: none; }
+    }
   </style>
 </head>
 <body>
 
-  <!-- paths start with / so they work from inside this folder -->
-  <video controls playsinline preload="auto">
-    <source src="/videos/alcrosian_style.mp4" type="video/mp4">
-    Your browser can't play this video. <a href="/videos/alcrosian_style.mp4">Download it instead.</a>
-  </video>
+  <!-- click to play -->
+  <button type="button" class="gate" id="gate" aria-label="Click to play">
+    <img src="/images/favicon.png" alt="" class="sigil">
+    <span class="gate-text">click to play</span>
+  </button>
+
+  <!-- no source in here on purpose, it only gets added after the click -->
+  <video id="video" controls loop playsinline hidden></video>
+
+  <noscript>this page needs javascript on.</noscript>
+
+  <script>
+    const gate = document.getElementById("gate");
+    const video = document.getElementById("video");
+
+    gate.addEventListener("click", () => {
+      // the click counts as the "ok to play with sound" permission
+      video.src = "/videos/alcrosian_style.mp4";
+      video.hidden = false;
+      video.play().catch(() => {});
+
+      // fade the gate out, then remove it
+      gate.classList.add("gone");
+      setTimeout(() => gate.remove(), 400);
+    });
+  </script>
 
 </body>
 </html>
