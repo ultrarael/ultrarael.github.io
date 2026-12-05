@@ -1,0 +1,184 @@
+/* ================================================
+   style.css - the base look for the whole site
+   change the colours here and every page updates
+   made by jakedravioli - jakedravioli.vecshift.co.uk
+   ================================================ */
+
+/* theming */
+:root {
+  --base: 17, 17, 17;    
+  --accent: 70, 130, 180;  
+  --bg: 0, 96, 176;        
+  --text: 235, 235, 235;  
+
+  --font-title: "Michroma", sans-serif;
+  --font-body: "Quantico", sans-serif;
+
+  --border: 4px;
+}
+
+/* body */
+body {
+  background-color: rgb(var(--base));
+  color: rgb(var(--text));
+  font-family: var(--font-body);
+  margin: 0;
+  min-height: 100vh;
+}
+
+/* grid (stole from vecShift website lol) */
+.grid-bg {
+  background-color: rgb(var(--base));
+  background-image:
+    radial-gradient(circle at center, rgba(var(--bg), 0.35) 0%, transparent 65%),
+    linear-gradient(rgba(var(--accent), 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--accent), 0.08) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
+  background-attachment: fixed;
+}
+
+/* text setup */
+h1,
+h2,
+.title,
+.subtitle {
+  font-family: var(--font-title);
+}
+
+.title {
+  font-size: clamp(1rem, 4vw, 1.6rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.subtitle {
+  font-size: 0.85rem;
+  color: rgb(var(--accent));
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+p {
+  font-family: var(--font-body);
+  line-height: 1.6;
+}
+
+a {
+  color: rgb(var(--accent));
+}
+
+a:hover {
+  color: rgb(var(--text));
+}
+
+/* topbar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background-color: rgba(var(--base), 0.85);
+  backdrop-filter: blur(8px);
+  border-bottom: var(--border) solid rgb(var(--accent));
+}
+
+/* the synthware cc logo text */
+.logo {
+  font-family: var(--font-title);
+  font-size: clamp(0.8rem, 3.5vw, 1rem);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgb(var(--text));
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.logo span {
+  color: rgb(var(--accent));
+}
+
+/* blinking block (stole from vecShift again) */
+.logo::after {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  margin-left: 0.3em;
+  vertical-align: -0.1em;
+  background-color: rgb(var(--accent));
+  animation: blink 1s steps(1) infinite;
+}
+
+/* topbar links */
+.nav-link {
+  font-family: var(--font-title);
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgb(var(--text));
+  text-decoration: none;
+  padding: 0.4rem 0.6rem;
+  border: var(--border) solid transparent;
+  white-space: nowrap;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.nav-link::before { content: "[ "; color: rgb(var(--accent)); }
+.nav-link::after  { content: " ]"; color: rgb(var(--accent)); }
+
+.nav-link:hover {
+  background-color: rgb(var(--accent));
+  color: rgb(var(--base));
+  border-color: rgb(var(--accent));
+}
+
+.nav-link:hover::before,
+.nav-link:hover::after {
+  color: rgb(var(--base));
+}
+
+/* square icon button (used for the github link) */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: var(--border) solid rgb(var(--accent));
+  color: rgb(var(--text));
+  text-decoration: none;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.icon-btn:hover {
+  background-color: rgb(var(--accent));
+  color: rgb(var(--base));
+}
+
+/* card */
+.card {
+  border: var(--border) solid rgb(var(--accent));
+  background-color: rgba(var(--base), 0.9);
+}
+
+/* footer */
+.footer {
+  border-top: var(--border) solid rgb(var(--accent));
+  font-family: var(--font-title);
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(var(--text), 0.6);
+  background-color: rgba(var(--base), 0.85);
+}
+
+/* anims */
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+/* motion thing for ppl who don't like the motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+  }
+}
