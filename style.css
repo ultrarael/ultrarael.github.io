@@ -295,6 +295,44 @@ a:hover {
   transition: color 0.15s;
 }
 
+/* secret page links */
+.secret-sigil {
+  display: inline-flex;
+}
+
+.secret-sigil img {
+  width: 1.4rem;
+  height: 1.4rem;
+  opacity: 0.4;
+  filter: drop-shadow(0 0 0.3rem rgba(255, 50, 32, 0.35));
+  transition: opacity 0.25s, filter 0.25s;
+}
+
+.secret-sigil:hover img,
+.secret-sigil:focus-visible img {
+  opacity: 1;
+  filter: drop-shadow(0 0 0.5rem rgba(255, 50, 32, 0.9));
+}
+
+.secret-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  margin-top: 0.6rem;
+  font-size: 0.75rem;
+  text-decoration: none;
+  color: rgba(var(--text), 0.5);
+  border: var(--border) solid rgba(var(--accent), 0.45);
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.secret-btn:hover {
+  background-color: rgb(var(--accent));
+  color: rgb(var(--base));
+}
+
 /* small link under the cards */
 .legacy {
   margin: 0;
