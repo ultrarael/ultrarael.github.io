@@ -160,6 +160,354 @@ a:hover {
   background-color: rgba(var(--base), 0.9);
 }
 
+/* profile page */
+.avatar {
+  display: block;
+  width: 7.5rem;
+  height: 7.5rem;
+  object-fit: cover;
+  border: var(--border) solid rgb(var(--accent));
+}
+
+/* avatar focus effect + tooltip */
+.avatar-wrap {
+  position: relative;
+  width: 7.5rem;
+  outline: none;
+  cursor: default;
+}
+
+/* four corner brackets, like a camera locking focus */
+.avatar-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -0.75rem;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(1.3);
+  transition: transform 0.25s ease-out, opacity 0.2s;
+
+  --c: rgb(var(--accent));
+  --len: 1rem;
+  --thick: 3px;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--len) var(--thick) no-repeat,
+    linear-gradient(var(--c), var(--c)) top left / var(--thick) var(--len) no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / var(--len) var(--thick) no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / var(--thick) var(--len) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / var(--len) var(--thick) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / var(--thick) var(--len) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / var(--len) var(--thick) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / var(--thick) var(--len) no-repeat;
+}
+
+.avatar-wrap:hover::before,
+.avatar-wrap:focus::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.avatar {
+  transition: filter 0.25s;
+}
+
+.avatar-wrap:hover .avatar,
+.avatar-wrap:focus .avatar {
+  filter: brightness(1.12) saturate(1.1);
+}
+
+/* tooltip above the avatar */
+.tooltip {
+  position: absolute;
+  bottom: calc(100% + 1.1rem);
+  left: 50%;
+  z-index: 10;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  color: rgb(var(--text));
+  background-color: rgb(var(--base));
+  border: var(--border) solid rgb(var(--accent));
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 0.4rem);
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+/* little square pointer under the tooltip */
+.tooltip::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -0.45rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  background-color: rgb(var(--base));
+  border-right: var(--border) solid rgb(var(--accent));
+  border-bottom: var(--border) solid rgb(var(--accent));
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.avatar-wrap:hover .tooltip,
+.avatar-wrap:focus .tooltip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* no sliding for people who turned motion off */
+@media (prefers-reduced-motion: reduce) {
+  .avatar-wrap::before,
+  .tooltip,
+  .avatar {
+    transition: none;
+  }
+}
+
+/* small line of info, like the location */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: rgba(var(--text), 0.8);
+}
+
+.chip i {
+  color: rgb(var(--accent));
+}
+
+/* social link tiles */
+.tile {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  text-decoration: none;
+  color: rgb(var(--text));
+  border: var(--border) solid rgb(var(--accent));
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.tile i {
+  font-size: 1.6rem;
+  color: rgb(var(--accent));
+  transition: color 0.15s;
+}
+
+/* small link under the cards */
+.legacy {
+  margin: 0;
+  text-align: center;
+}
+
+.legacy a {
+  font-family: var(--font-title);
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: rgba(var(--text), 0.6);
+  transition: color 0.15s;
+}
+
+.legacy a:hover {
+  color: rgb(var(--accent));
+}
+
+.legacy i {
+  margin-right: 0.35rem;
+}
+
+/* link inside a paragraph */
+.link {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* featured project card */
+.feature {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem;
+  color: rgb(var(--text));
+  text-decoration: none;
+  background-color: rgba(var(--base), 0.9);
+  border: var(--border) solid rgb(var(--accent));
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.feature-logo {
+  flex-shrink: 0;
+  width: 5rem;
+  height: 5rem;
+  object-fit: cover;
+  border: var(--border) solid rgb(var(--accent));
+}
+
+.feature-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.feature-title {
+  display: block;
+  margin: 0.25rem 0;
+  font-family: var(--font-title);
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+}
+
+.feature-meta {
+  display: block;
+  font-size: 0.85rem;
+  color: rgba(var(--text), 0.6);
+}
+
+.feature-arrow {
+  flex-shrink: 0;
+  margin-right: 0.5rem;
+  font-size: 1.1rem;
+  color: rgb(var(--accent));
+}
+
+.feature:hover {
+  background-color: rgb(var(--accent));
+  color: rgb(var(--base));
+}
+
+.feature:hover .feature-meta,
+.feature:hover .feature-arrow {
+  color: rgb(var(--base));
+}
+
+.feature:hover .feature-logo {
+  border-color: rgb(var(--base));
+}
+
+/* tiles that are buttons (click to copy) need a few resets */
+button.tile {
+  width: 100%;
+  font: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* little "copy" text on the right of a tile */
+.tile-hint {
+  margin-left: auto;
+  font-family: var(--font-title);
+  font-size: 0.55rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0.6;
+}
+
+.tile .tile-hint i {
+  font-size: inherit;
+  color: inherit;
+}
+
+/* dropdown for the extra account */
+.more {
+  margin-top: 0.75rem;
+}
+
+.more summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.4rem;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-title);
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(var(--text), 0.7);
+  border: var(--border) solid rgba(var(--accent), 0.45);
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.more summary::-webkit-details-marker {
+  display: none;
+}
+
+.more summary:hover {
+  background-color: rgba(var(--accent), 0.2);
+  color: rgb(var(--text));
+}
+
+.more summary i {
+  transition: transform 0.2s;
+}
+
+.more[open] summary i {
+  transform: rotate(180deg);
+}
+
+.more-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  text-align: center;
+  color: rgba(var(--text), 0.6);
+}
+
+.tile svg {
+  width: 1.6rem;
+  height: 1.6rem;
+  flex-shrink: 0;
+  color: rgb(var(--accent));
+  transition: color 0.15s;
+}
+
+.tile:hover svg {
+  color: rgb(var(--base));
+}
+
+.tile-label {
+  display: block;
+  font-family: var(--font-title);
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.tile-name {
+  display: block;
+  font-size: 0.95rem;
+}
+
+.tile:hover {
+  background-color: rgb(var(--accent));
+  color: rgb(var(--base));
+}
+
+.tile:hover i {
+  color: rgb(var(--base));
+}
+
+/* random typewriter line */
+.quote {
+  min-height: 1.6em;
+  color: rgb(var(--accent));
+}
+
+/* blinking block after the text */
+.quote::after {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  margin-left: 0.2em;
+  vertical-align: -0.15em;
+  background-color: rgb(var(--accent));
+  animation: blink 1s steps(1) infinite;
+}
+
 /* footer */
 .footer {
   border-top: var(--border) solid rgb(var(--accent));

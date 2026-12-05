@@ -8,7 +8,20 @@ jakedravioli.vecshift.co.uk
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>synthware.cc - Under Construction</title>
+  <title>UltraRael - synthware.cc</title>
+  <meta name="description" content="Hey! I play mostly Roblox, racing games and Risk of Rain 2. Owner and one of the maintainers of Require Script Compendium on Roblox.">
+
+  <!-- link previews (what discord, twitter, bluesky etc show when the link is pasted) -->
+  <!-- image and url have to be full links, and it only works once the site is live -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="synthware.cc">
+  <meta property="og:title" content="UltraRael">
+  <meta property="og:description" content="Hey there. I'm Ultrarael. Click this page to learn more about me.">
+  <meta property="og:url" content="https://synthware.cc/">
+  <meta property="og:image" content="https://synthware.cc/images/me.png">
+  <meta property="og:image:alt" content="UltraRael pfp">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#4682b4">
 
   <!-- fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -51,19 +64,93 @@ jakedravioli.vecshift.co.uk
 
   <!-- page content -->
   <div class="flex-1 flex items-center justify-center p-6">
-    <main class="card max-w-lg w-full p-10 text-center">
-      <i class="fa-solid fa-person-digging text-5xl text-accent mb-6"></i>
+    <div class="w-full max-w-xl space-y-6">
+    <main class="card p-8 pt-14 sm:p-10 sm:pt-14 text-center">
+      <!-- avatar: hover (or tab / tap) it for the focus brackets + tooltip -->
+      <div class="avatar-wrap mx-auto mb-5" tabindex="0" aria-describedby="avatarTip">
+        <img src="images/me.png" alt="UltraRael profile picture" class="avatar">
+        <span class="tooltip" id="avatarTip" role="tooltip">hiya.</span>
+      </div>
 
-      <h1 class="title mb-2">Under Construction</h1>
-      <h2 class="subtitle mb-6">Coming Soon</h2>
+      <h1 class="title mb-2">UltraRael</h1>
 
-      <p class="opacity-80">
-        This site is still being built. Check back later!
+      <!-- random typewriter line (the text lives in typewriter.js) -->
+      <p class="quote mb-5"><span id="typewriterText"></span></p>
+
+      <p class="opacity-90 mb-5">
+        Hey! I play mostly Roblox, racing games and Risk of Rain 2.
+        Owner and one of the maintainers of
+        <a href="https://www.roblox.com/games/18773936355/Require-Script-Compendium" class="link" target="_blank" rel="noopener">Require Script Compendium</a>
+        on Roblox.
       </p>
+
+      <span class="chip mb-6">
+        <i class="fa-solid fa-location-dot"></i> Brazil
+      </span>
+
+      <!-- social links -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 items-start gap-4">
+        <a href="https://steamcommunity.com/id/verymuchzombie" class="tile" target="_blank" rel="noopener">
+          <i class="fa-brands fa-steam"></i>
+          <span>
+            <span class="tile-label">Steam</span>
+            <span class="tile-name">verymuchzombie</span>
+          </span>
+        </a>
+
+        <!-- roblox: click a tile to copy the username (copy.js does the work) -->
+        <div>
+          <button type="button" class="tile" data-copy="UltraRael">
+            <!-- font awesome free has no roblox icon, so this is a simple tilted square -->
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M5.64 0.97 L23 5.64 L18.36 23.03 L0.97 18.36 Z M9.88 8.33 L15.68 9.88 L14.12 15.68 L8.33 14.12 Z"/>
+            </svg>
+            <span>
+              <span class="tile-label">Roblox</span>
+              <span class="tile-name">UltraRael</span>
+            </span>
+            <span class="tile-hint" aria-live="polite"><i class="fa-regular fa-copy"></i> copy</span>
+          </button>
+
+          <!-- the second account hides in here -->
+          <details class="more">
+            <summary>another account <i class="fa-solid fa-chevron-down"></i></summary>
+
+            <button type="button" class="tile mt-3" data-copy="malburst">
+              <i class="fa-solid fa-user-secret"></i>
+              <span>
+                <span class="tile-label">Alt</span>
+                <span class="tile-name">malburst</span>
+              </span>
+              <span class="tile-hint" aria-live="polite"><i class="fa-regular fa-copy"></i> copy</span>
+            </button>
+            <p class="more-note">(if you feel mischievous)</p>
+          </details>
+        </div>
+      </div>
     </main>
+
+    <!-- featured project -->
+    <a href="https://www.roblox.com/games/18773936355/Require-Script-Compendium" class="feature" target="_blank" rel="noopener">
+      <img src="images/rsc.png" alt="Require Script Compendium logo" class="feature-logo">
+      <span class="feature-text">
+        <span class="tile-label">Featured project</span>
+        <span class="feature-title">Require Script Compendium</span>
+        <span class="feature-meta">Roblox &bull; owner &amp; maintainer</span>
+      </span>
+      <i class="fa-solid fa-arrow-up-right-from-square feature-arrow"></i>
+    </a>
+
+    <!-- old page link -->
+    <p class="legacy">
+      <a href="https://guns.lol/zombie200" target="_blank" rel="noopener">
+        <i class="fa-solid fa-clock-rotate-left"></i> legacy about me
+      </a>
+    </p>
+    </div>
   </div>
 
-  <!-- footer! yeah -->
+  <!-- footer -->
   <footer class="footer">
     <div class="max-w-5xl mx-auto flex justify-between px-4 sm:px-6 py-3">
       <span>&copy; 2026 synthware.cc</span>
@@ -71,5 +158,7 @@ jakedravioli.vecshift.co.uk
     </div>
   </footer>
 
+  <script src="typewriter.js" defer></script>
+  <script src="copy.js" defer></script>
 </body>
 </html>
