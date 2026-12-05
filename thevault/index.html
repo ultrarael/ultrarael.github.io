@@ -1,0 +1,314 @@
+<!--
+Website (initial) developed by JakeDRavioli
+jakedravioli.vecshift.co.uk
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>thevault - synthware.cc</title>
+
+  <link rel="icon" href="/images/circleofdevilation.ico" sizes="48x48">
+  <link rel="icon" href="/images/circleofdevilation-256.png" type="image/png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fondamento&family=Michroma&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --red: 255, 50, 32;
+      --border: 4px;
+    }
+
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+      color: rgb(var(--red));
+    }
+
+    /* red glitch backdrop: the sigil, plus two slices of it that jump around */
+    .glitch {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .glitch::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, transparent 30%, #000 95%);
+    }
+
+    .glitch-sigil {
+      position: relative;
+      width: min(88vmin, 48rem);
+      aspect-ratio: 1;
+      opacity: 0.4;
+      animation: flicker 3s steps(1) infinite;
+    }
+
+    .glitch-sigil,
+    .glitch-sigil::before,
+    .glitch-sigil::after {
+      background: url("/images/circleofdevilation-640.png") center / contain no-repeat;
+    }
+
+    .glitch-sigil::before,
+    .glitch-sigil::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+
+    .glitch-sigil::before {
+      filter: brightness(1.8) saturate(1.4);
+      animation: slice-a 2.3s steps(1) infinite;
+    }
+
+    .glitch-sigil::after {
+      filter: hue-rotate(14deg) brightness(1.5);
+      animation: slice-b 3.1s steps(1) infinite;
+    }
+
+    /* a thin bright band that scans down the screen */
+    .tear {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 0.5rem;
+      background: linear-gradient(transparent, rgba(var(--red), 0.35), transparent);
+      animation: tear 5s linear infinite;
+    }
+
+    @keyframes flicker {
+      0%   { opacity: 0.42; }
+      40%  { opacity: 0.34; }
+      43%  { opacity: 0.6; }
+      46%  { opacity: 0.36; }
+      80%  { opacity: 0.45; }
+      83%  { opacity: 0.25; }
+      86%  { opacity: 0.42; }
+    }
+
+    @keyframes slice-a {
+      0%, 100% { clip-path: inset(0 0 100% 0); transform: translate(0); }
+      10% { clip-path: inset(12% 0 70% 0); transform: translate(-4%, 0); }
+      20% { clip-path: inset(0 0 100% 0); transform: translate(0); }
+      35% { clip-path: inset(55% 0 28% 0); transform: translate(5%, 0); }
+      45% { clip-path: inset(0 0 100% 0); transform: translate(0); }
+      70% { clip-path: inset(80% 0 6% 0); transform: translate(-6%, 0); }
+      80% { clip-path: inset(0 0 100% 0); transform: translate(0); }
+    }
+
+    @keyframes slice-b {
+      0%, 100% { clip-path: inset(0 0 100% 0); transform: translate(0); }
+      15% { clip-path: inset(30% 0 52% 0); transform: translate(6%, 0); }
+      22% { clip-path: inset(0 0 100% 0); transform: translate(0); }
+      50% { clip-path: inset(8% 0 84% 0); transform: translate(-5%, 0); }
+      58% { clip-path: inset(0 0 100% 0); transform: translate(0); }
+      75% { clip-path: inset(66% 0 20% 0); transform: translate(4%, 0); }
+      84% { clip-path: inset(0 0 100% 0); transform: translate(0); }
+    }
+
+    @keyframes tear {
+      0%   { transform: translateY(-10vh); opacity: 0; }
+      8%   { opacity: 1; }
+      60%  { opacity: 0.6; }
+      100% { transform: translateY(110vh); opacity: 0; }
+    }
+
+    /* the code form */
+    .vault {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.25rem;
+      padding: 1rem;
+      box-sizing: border-box;
+    }
+
+    .prompt {
+      font-family: "Fondamento", cursive;
+      font-size: clamp(1.8rem, 7vw, 3rem);
+      letter-spacing: 0.25em;
+      text-shadow: 0 0 1rem rgba(var(--red), 0.6);
+    }
+
+    .prompt span {
+      display: inline-block;
+      animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      animation-delay: calc(var(--i) * 70ms + 300ms);
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(2rem);
+        filter: blur(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+      }
+    }
+
+    .code-input {
+      box-sizing: border-box;
+      width: min(88vw, 26rem);
+      padding: 0.9rem 1rem;
+      border: var(--border) solid rgb(var(--red));
+      border-radius: 0;
+      outline: none;
+      background: rgba(0, 0, 0, 0.78);
+      color: rgb(var(--red));
+      caret-color: rgb(var(--red));
+      font-family: "Michroma", sans-serif;
+      font-size: 1rem;
+      letter-spacing: 0.35em;
+      text-align: center;
+      text-transform: uppercase;
+      transition: box-shadow 0.2s, background-color 0.2s;
+    }
+
+    .code-input:focus {
+      box-shadow: 0 0 1.5rem rgba(var(--red), 0.45), inset 0 0 1rem rgba(var(--red), 0.2);
+    }
+
+    .code-input.denied {
+      background: rgba(var(--red), 0.25);
+      animation: shake 0.4s;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-0.6rem); }
+      40% { transform: translateX(0.6rem); }
+      60% { transform: translateX(-0.4rem); }
+      80% { transform: translateX(0.4rem); }
+    }
+
+    .status {
+      margin: 0;
+      min-height: 1.5em;
+      font-family: "Fondamento", cursive;
+      font-size: 1.1rem;
+      letter-spacing: 0.2em;
+      opacity: 0;
+    }
+
+    .status.show {
+      animation: status-pop 1.4s ease forwards;
+    }
+
+    @keyframes status-pop {
+      0%   { opacity: 0; transform: translateY(0.6rem); }
+      15%  { opacity: 1; transform: translateY(0); }
+      80%  { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .glitch-sigil,
+      .tear,
+      .prompt span,
+      .code-input.denied,
+      .status.show {
+        animation: none;
+      }
+
+      .glitch-sigil::before,
+      .glitch-sigil::after,
+      .tear {
+        display: none;
+      }
+
+      .status.show {
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="glitch" aria-hidden="true">
+    <div class="glitch-sigil"></div>
+    <div class="tear"></div>
+  </div>
+
+  <form class="vault" id="vault" autocomplete="off">
+    <label class="prompt" for="code" aria-label="Input code">
+      <span style="--i: 0" aria-hidden="true">I</span><span style="--i: 1" aria-hidden="true">N</span><span style="--i: 2" aria-hidden="true">P</span><span style="--i: 3" aria-hidden="true">U</span><span style="--i: 4" aria-hidden="true">T</span><span style="--i: 5" aria-hidden="true">&nbsp;</span><span style="--i: 6" aria-hidden="true">C</span><span style="--i: 7" aria-hidden="true">O</span><span style="--i: 8" aria-hidden="true">D</span><span style="--i: 9" aria-hidden="true">E</span>
+    </label>
+
+    <input class="code-input" id="code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus>
+
+    <p class="status" id="status" role="status"></p>
+  </form>
+
+  <noscript>this page needs javascript on.</noscript>
+
+  <script>
+    const form = document.getElementById("vault");
+    const input = document.getElementById("code");
+    const status = document.getElementById("status");
+
+    const music = new Audio("/audios/GLACEIR.mp3");
+    const keySound = new Audio("/audios/entercodeval.ogg");
+    const wrongSound = new Audio("/audios/incorrect.ogg");
+
+    music.loop = true;
+    music.volume = 0.25;
+
+    // a fresh copy each time, so quick typing doesn't cut the last sound off
+    function playSound(sound) {
+      sound.cloneNode().play().catch(() => {});
+    }
+
+    // browsers block music until you touch the page, so retry on the first click or key
+    music.play().catch(() => {
+      const retry = () => music.play().catch(() => {});
+      window.addEventListener("pointerdown", retry, { once: true });
+      window.addEventListener("keydown", retry, { once: true });
+    });
+
+    // every keystroke (typing, backspace, paste on mobile too)
+    input.addEventListener("input", () => playSound(keySound));
+
+    // every code is wrong, even an empty one
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      playSound(wrongSound);
+
+      status.textContent = "incorrect.";
+      status.classList.remove("show");
+      input.classList.remove("denied");
+      void input.offsetWidth;
+      status.classList.add("show");
+      input.classList.add("denied");
+
+      setTimeout(() => {
+        input.value = "";
+        input.classList.remove("denied");
+      }, 450);
+    });
+
+    window.addEventListener("click", () => input.focus());
+  </script>
+
+</body>
+</html>
