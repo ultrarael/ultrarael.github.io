@@ -16,7 +16,10 @@ const phrases = [
   "Sell me this pen.",
   "I write LUAU but it feels like tearing my eyes out.",
   "Next RSC update in: 9999999999999999999 days!",
-  "Thanks."
+  "Thanks.",
+  "I remember that.",
+  "So easy.",
+  "House music."
 ];
 
 // 15% of the time you just get one of these instead
@@ -41,7 +44,9 @@ const rarePhrases = [
   "oh yes jake add those pillows",
   "MAKE WAY FOR BIG V.",
   "soeful goenem of destruction",
-  "1 css plz?"
+  "1 css plz?",
+  "have you heard of the great gassy god?",
+  "crash this",
 ];
 
 const rareChance = 0.15;
