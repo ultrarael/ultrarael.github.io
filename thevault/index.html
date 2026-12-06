@@ -31,7 +31,6 @@ jakedravioli.vecshift.co.uk
       color: rgb(var(--red));
     }
 
-    /* red glitch backdrop: the sigil, plus two slices of it that jump around */
     .glitch {
       position: fixed;
       inset: 0;
@@ -41,90 +40,12 @@ jakedravioli.vecshift.co.uk
       pointer-events: none;
     }
 
-    .glitch::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at center, transparent 30%, #000 95%);
-    }
-
-    .glitch-sigil {
-      position: relative;
+    /* the glitch is pre-rendered into this video, screen blend makes its black see-through */
+    .glitch-video {
+      display: block;
       width: min(88vmin, 48rem);
       aspect-ratio: 1;
-      opacity: 0.4;
-      animation: flicker 3s steps(1) infinite;
-    }
-
-    .glitch-sigil,
-    .glitch-sigil::before,
-    .glitch-sigil::after {
-      background: url("/images/circleofdevilation-640.png") center / contain no-repeat;
-    }
-
-    .glitch-sigil::before,
-    .glitch-sigil::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-    }
-
-    .glitch-sigil::before {
-      filter: brightness(1.8) saturate(1.4);
-      animation: slice-a 2.3s steps(1) infinite;
-    }
-
-    .glitch-sigil::after {
-      filter: hue-rotate(14deg) brightness(1.5);
-      animation: slice-b 3.1s steps(1) infinite;
-    }
-
-    /* a thin bright band that scans down the screen */
-    .tear {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 0;
-      height: 0.5rem;
-      background: linear-gradient(transparent, rgba(var(--red), 0.35), transparent);
-      animation: tear 5s linear infinite;
-    }
-
-    @keyframes flicker {
-      0%   { opacity: 0.42; }
-      40%  { opacity: 0.34; }
-      43%  { opacity: 0.6; }
-      46%  { opacity: 0.36; }
-      80%  { opacity: 0.45; }
-      83%  { opacity: 0.25; }
-      86%  { opacity: 0.42; }
-    }
-
-    @keyframes slice-a {
-      0%, 100% { clip-path: inset(0 0 100% 0); transform: translate(0); }
-      10% { clip-path: inset(12% 0 70% 0); transform: translate(-4%, 0); }
-      20% { clip-path: inset(0 0 100% 0); transform: translate(0); }
-      35% { clip-path: inset(55% 0 28% 0); transform: translate(5%, 0); }
-      45% { clip-path: inset(0 0 100% 0); transform: translate(0); }
-      70% { clip-path: inset(80% 0 6% 0); transform: translate(-6%, 0); }
-      80% { clip-path: inset(0 0 100% 0); transform: translate(0); }
-    }
-
-    @keyframes slice-b {
-      0%, 100% { clip-path: inset(0 0 100% 0); transform: translate(0); }
-      15% { clip-path: inset(30% 0 52% 0); transform: translate(6%, 0); }
-      22% { clip-path: inset(0 0 100% 0); transform: translate(0); }
-      50% { clip-path: inset(8% 0 84% 0); transform: translate(-5%, 0); }
-      58% { clip-path: inset(0 0 100% 0); transform: translate(0); }
-      75% { clip-path: inset(66% 0 20% 0); transform: translate(4%, 0); }
-      84% { clip-path: inset(0 0 100% 0); transform: translate(0); }
-    }
-
-    @keyframes tear {
-      0%   { transform: translateY(-10vh); opacity: 0; }
-      8%   { opacity: 1; }
-      60%  { opacity: 0.6; }
-      100% { transform: translateY(110vh); opacity: 0; }
+      mix-blend-mode: screen;
     }
 
     /* the code form */
@@ -194,6 +115,11 @@ jakedravioli.vecshift.co.uk
       animation: shake 0.4s;
     }
 
+    .code-input.accepted {
+      border-color: #fff;
+      box-shadow: 0 0 1.5rem rgba(255, 255, 255, 0.45);
+    }
+
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
       20% { transform: translateX(-0.6rem); }
@@ -205,6 +131,8 @@ jakedravioli.vecshift.co.uk
     .status {
       margin: 0;
       min-height: 1.5em;
+      max-width: min(88vw, 26rem);
+      text-align: center;
       font-family: "Fondamento", cursive;
       font-size: 1.1rem;
       letter-spacing: 0.2em;
@@ -212,7 +140,11 @@ jakedravioli.vecshift.co.uk
     }
 
     .status.show {
-      animation: status-pop 1.4s ease forwards;
+      animation: status-pop var(--status-time, 1.4s) ease forwards;
+    }
+
+    .status.hold {
+      opacity: 1;
     }
 
     @keyframes status-pop {
@@ -223,18 +155,10 @@ jakedravioli.vecshift.co.uk
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .glitch-sigil,
-      .tear,
       .prompt span,
       .code-input.denied,
       .status.show {
         animation: none;
-      }
-
-      .glitch-sigil::before,
-      .glitch-sigil::after,
-      .tear {
-        display: none;
       }
 
       .status.show {
@@ -246,8 +170,7 @@ jakedravioli.vecshift.co.uk
 <body>
 
   <div class="glitch" aria-hidden="true">
-    <div class="glitch-sigil"></div>
-    <div class="tear"></div>
+    <video class="glitch-video" id="glitch" src="/videos/thevault-glitch.mp4" poster="/images/thevault-glitch-poster.jpg" autoplay muted loop playsinline></video>
   </div>
 
   <form class="vault" id="vault" autocomplete="off">
@@ -266,6 +189,12 @@ jakedravioli.vecshift.co.uk
     const form = document.getElementById("vault");
     const input = document.getElementById("code");
     const status = document.getElementById("status");
+    const glitch = document.getElementById("glitch");
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      glitch.removeAttribute("autoplay");
+      glitch.pause();
+    }
 
     const music = new Audio("/audios/GLACEIR.mp3");
     const keySound = new Audio("/audios/entercodeval.ogg");
@@ -289,22 +218,81 @@ jakedravioli.vecshift.co.uk
     // every keystroke (typing, backspace, paste on mobile too)
     input.addEventListener("input", () => playSound(keySound));
 
-    // every code is wrong, even an empty one
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      playSound(wrongSound);
+    const rickroll = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
 
-      status.textContent = "incorrect.";
-      status.classList.remove("show");
+    // We're not dumb, we don't just put the ACTUAL secrets on the clientside. C'mon now, deviled hunters.
+    // go = where to send you, say = message shown first, wait = ms before going, error = decline with this message
+    const codes = new Map([
+      ["JAKEDRAVIOLI", { go: "https://rebellioustakeover.vecshift.co.uk" }],
+      ["38196", { error: "CODE HAS BEEN CHANGED, USE THE NEW ONE." }],
+      ["5318008", { go: "https://www.roblox.com/users/296815151/profile" }],
+      ["42323", { go: "https://star-glitcher-revitalized.fandom.com/wiki/Misona_(Aleph)" }],
+      ["GEORDIE", { say: "I will not be indulging in the ragebait.", go: "/images/oh%20yes%20geordie%20vape%20that.gif", wait: 2500 }],
+      ["BALDREN", { go: "https://jakedravioli.vecshift.co.uk/Images/blog/skinclip/baldren.png" }],
+      ["ANSWER", { go: "/alcrosia/" }],
+      ["PASSWORD", { say: "SUCCESS. OPENING VAULT...", go: rickroll, wait: 2000 }],
+      ["12345", { say: "SUCCESS. OPENING VAULT...", go: rickroll, wait: 2000 }]
+    ]);
+
+    let busy = false;
+
+    function goTo(url) {
+      location.href = url;
+    }
+
+    function showStatus(text, { hold = false, seconds = 1.4 } = {}) {
+      status.textContent = text;
+      status.classList.remove("show", "hold");
+      status.style.setProperty("--status-time", seconds + "s");
+      void status.offsetWidth;
+      status.classList.add(hold ? "hold" : "show");
+    }
+
+    function decline(text, seconds) {
+      playSound(wrongSound);
+      showStatus(text, { seconds });
+
       input.classList.remove("denied");
       void input.offsetWidth;
-      status.classList.add("show");
       input.classList.add("denied");
 
       setTimeout(() => {
         input.value = "";
         input.classList.remove("denied");
       }, 450);
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (busy) return;
+
+      // Map lookup, so typing things like "constructor" can't match by accident
+      const entry = codes.get(input.value.trim().toUpperCase());
+
+      if (!entry) return decline("incorrect.");
+      if (entry.error) return decline(entry.error, 3.2);
+
+      if (entry.say) {
+        busy = true;
+        input.disabled = true;
+        input.classList.add("accepted");
+        showStatus(entry.say, { hold: true });
+        setTimeout(() => goTo(entry.go), entry.wait);
+      } else {
+        goTo(entry.go);
+      }
+    });
+
+    // coming back with the browser's back button shouldn't leave the box stuck
+    window.addEventListener("pageshow", (event) => {
+      if (!event.persisted) return;
+      busy = false;
+      input.disabled = false;
+      input.value = "";
+      input.classList.remove("accepted", "denied");
+      status.classList.remove("show", "hold");
+      status.textContent = "";
+      input.focus();
     });
 
     window.addEventListener("click", () => input.focus());
