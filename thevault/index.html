@@ -165,7 +165,71 @@ jakedravioli.vecshift.co.uk
       100% { opacity: 0; }
     }
 
+    /* popup (SKID) */
+    .popup {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+      background: rgba(0, 0, 0, 0.94);
+    }
+
+    .popup[hidden] {
+      display: none !important;
+    }
+
+    .popup-box {
+      position: relative;
+      padding: 1.25rem;
+      border: var(--border) solid rgb(var(--red));
+      background: #000;
+      box-shadow: 0 0 2rem rgba(var(--red), 0.5);
+      animation: pop-in 0.25s ease-out;
+    }
+
+    .popup-box img {
+      display: block;
+      width: min(70vw, 18rem);
+      height: auto;
+    }
+
+    .popup-close {
+      position: absolute;
+      top: -0.25rem;
+      right: -0.25rem;
+      transform: translate(50%, -50%);
+      width: 2rem;
+      height: 2rem;
+      padding: 0;
+      border: var(--border) solid rgb(var(--red));
+      border-radius: 0;
+      background: #000;
+      color: rgb(var(--red));
+      font-family: "Michroma", sans-serif;
+      font-size: 0.8rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .popup-close:hover,
+    .popup-close:focus-visible {
+      background: rgb(var(--red));
+      color: #000;
+      outline: none;
+    }
+
+    @keyframes pop-in {
+      from { opacity: 0; transform: scale(0.85); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
     @media (prefers-reduced-motion: reduce) {
+      .popup-box {
+        animation: none;
+      }
+
       .prompt span,
       .code-input.denied,
       .status.show {
@@ -194,6 +258,13 @@ jakedravioli.vecshift.co.uk
     <p class="status" id="status" role="status"></p>
   </form>
 
+  <div class="popup" id="popup" hidden>
+    <div class="popup-box" role="dialog" aria-modal="true" aria-label="skid">
+      <button class="popup-close" id="popupClose" type="button" aria-label="Close">X</button>
+      <img src="/images/derpzpillow.png" alt="a pillow">
+    </div>
+  </div>
+
   <noscript>this page needs javascript on.</noscript>
 
   <script>
@@ -210,6 +281,7 @@ jakedravioli.vecshift.co.uk
     const music = new Audio("/audios/GLACEIR.mp3");
     const keySound = new Audio("/audios/entercodeval.ogg");
     const wrongSound = new Audio("/audios/incorrect.ogg");
+    const skidSound = new Audio("/audios/skid.mp3");
 
     music.loop = true;
     music.volume = 0.25;
@@ -232,7 +304,7 @@ jakedravioli.vecshift.co.uk
     const rickroll = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
 
     // We're not dumb, we don't just put the ACTUAL secrets on the clientside. C'mon now, deviled hunters.
-    // go = where to send you, say = message shown first, wait = ms before going, error = decline with this message
+    // go = where to send you, say = message shown first, wait = ms before going, error = decline with this message, popup = show the popup
     const codes = new Map([
       ["JAKEDRAVIOLI", { go: "https://rebellioustakeover.vecshift.co.uk" }],
       ["38196", { error: "CODE HAS BEEN CHANGED, USE THE NEW ONE." }],
@@ -242,8 +314,48 @@ jakedravioli.vecshift.co.uk
       ["BALDREN", { go: "https://jakedravioli.vecshift.co.uk/Images/blog/skinclip/baldren.png" }],
       ["ANSWER", { go: "/alcrosia/" }],
       ["PASSWORD", { say: "SUCCESS. OPENING VAULT...", go: rickroll, wait: 2000 }],
-      ["12345", { say: "SUCCESS. OPENING VAULT...", go: rickroll, wait: 2000 }]
+      ["12345", { say: "SUCCESS. OPENING VAULT...", go: rickroll, wait: 2000 }],
+      ["GARDEKO", { go: "/images/gardeko.png" }],
+      ["HYPERWARE", { go: "/images/hyperware.png" }],
+      ["ANDREW", { go: "/images/andrew.webp" }],
+      ["INCOGNITRO", { go: "/incognitro/" }],
+      ["INCOGNITRO'S STRUT", { go: "https://chatgpt.com/" }],
+      ["DETERMINED", { go: "https://www.youtube.com/watch?v=usXhiWE2Uc0" }],
+      ["RESOLUTE", { go: "https://www.youtube.com/watch?v=usXhiWE2Uc0" }],
+      ["SYNTHWARE", { go: "/" }],
+      ["SKID", { popup: true }],
+      ["CAR", { say: "The acronym \"MU\" is short for \"Mysterious Utility\".", go: "https://en.wikipedia.org/wiki/Isuzu_MU", wait: 3500 }],
+      ["AXUREMN", { go: "https://en.wikipedia.org/wiki/Hell" }]
     ]);
+
+    const popup = document.getElementById("popup");
+    const popupClose = document.getElementById("popupClose");
+
+    function openPopup() {
+      popup.hidden = false;
+      input.value = "";
+      skidSound.currentTime = 0;
+      skidSound.play().catch(() => {});
+      popupClose.focus();
+    }
+
+    function closePopup() {
+      popup.hidden = true;
+      skidSound.pause();
+      skidSound.currentTime = 0;
+      input.focus();
+    }
+
+    popupClose.addEventListener("click", closePopup);
+
+    // clicking the dark area around the box closes it too
+    popup.addEventListener("click", (event) => {
+      if (event.target === popup) closePopup();
+    });
+
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !popup.hidden) closePopup();
+    });
 
     let busy = false;
 
@@ -278,10 +390,13 @@ jakedravioli.vecshift.co.uk
       if (busy) return;
 
       // Map lookup, so typing things like "constructor" can't match by accident
-      const entry = codes.get(input.value.trim().toUpperCase());
+      // curly apostrophes (phones) count as normal ones, extra spaces are ignored
+      const typed = input.value.trim().toUpperCase().replace(/[‘’ʼ`´]/g, "'").replace(/\s+/g, " ");
+      const entry = codes.get(typed);
 
       if (!entry) return decline("incorrect.");
       if (entry.error) return decline(entry.error, 3.2);
+      if (entry.popup) return openPopup();
 
       if (entry.say) {
         busy = true;
