@@ -295,6 +295,16 @@ a:hover {
   transition: color 0.15s;
 }
 
+/* the "* heya." line */
+.quote.sans {
+  font-family: "Comic Sans MS", "Comic Sans", "Chalkboard SE", cursive;
+  color: #fff;
+}
+
+.quote.sans::after {
+  background-color: #fff;
+}
+
 /* secret page links */
 .secret-sigil {
   display: inline-flex;
