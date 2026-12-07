@@ -231,7 +231,7 @@ jakedravioli.vecshift.co.uk
       outline: none;
     }
 
-    /* finale: the form fades, then a picture from the vault hits and fades too */
+    /* secret: the form fades, then a picture from the vault hits and fades too */
     .vault.fading .prompt,
     .vault.fading .code-input {
       opacity: 0;
@@ -242,7 +242,7 @@ jakedravioli.vecshift.co.uk
       visibility: hidden;
     }
 
-    .finale {
+    .secret {
       position: fixed;
       inset: 0;
       z-index: 5;
@@ -251,10 +251,10 @@ jakedravioli.vecshift.co.uk
       object-fit: contain;
       background: #000;
       pointer-events: none;
-      animation: finale-out 7s ease-in forwards;
+      animation: secret-out 7s ease-in forwards;
     }
 
-    @keyframes finale-out {
+    @keyframes secret-out {
       0%, 25% { opacity: 1; }
       100% { opacity: 0; }
     }
@@ -438,13 +438,13 @@ jakedravioli.vecshift.co.uk
     }
 
     // everything shown or played here comes from the vault. there's no way back without a reload
-    function playFinale(entry) {
+    function playSecret(entry) {
       const picture = new Image();
-      picture.className = "finale";
+      picture.className = "secret";
       picture.alt = "";
-      picture.src = entry.finale.image;
+      picture.src = entry.secret.image;
       picture.addEventListener("animationend", () => picture.remove());
-      const sounds = entry.finale.sounds.map((source) => new Audio(source));
+      const sounds = entry.secret.sounds.map((source) => new Audio(source));
 
       busy = true;
       input.blur();
@@ -462,7 +462,7 @@ jakedravioli.vecshift.co.uk
     }
 
     function openEntry(entry) {
-      if (entry.finale) return playFinale(entry);
+      if (entry.secret) return playSecret(entry);
       if (entry.css) applyTheme(entry.css);
       if (entry.error) return decline(entry.error, 3.2);
       if (entry.popup) return openPopup();
@@ -500,7 +500,7 @@ jakedravioli.vecshift.co.uk
     }
 
     // every code is checked by the server
-    // go = where to send you, say = message shown first, wait = ms before going, error = decline with this message, popup = show the popup, html = show this html in a popup (with go: kicks you there after wait), css = restyle the page, finale = { image, sounds } for the big unlock
+    // go = where to send you, say = message shown first, wait = ms before going, error = decline with this message, popup = show the popup, html = show this html in a popup (with go: kicks you there after wait), css = restyle the page, secret = { image, sounds }
     const vaultApi = "https://api.synthware.cc/vault/open";
 
     async function askVault(code) {
