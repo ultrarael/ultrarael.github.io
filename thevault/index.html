@@ -301,32 +301,7 @@ jakedravioli.vecshift.co.uk
     // every keystroke (typing, backspace, paste on mobile too)
     input.addEventListener("input", () => playSound(keySound));
 
-    const rickroll = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
-
     // Well, hello there, it seems like you figured out how to open DevTools, good job you accomplished nothing because theres serversided codes!!!!
-    // go = where to send you, say = message shown first, wait = ms before going, error = decline with this message, popup = show the popup
-    const codes = new Map([
-      ["JAKEDRAVIOLI", { go: "https://rebellioustakeover.vecshift.co.uk" }],
-      ["38196", { error: "CODE HAS BEEN CHANGED, USE THE NEW ONE." }],
-      ["5318008", { go: "https://www.roblox.com/users/296815151/profile" }],
-      ["42323", { go: "https://star-glitcher-revitalized.fandom.com/wiki/Misona_(Aleph)" }],
-      ["GEORDIE", { say: "I will not be indulging in the ragebait.", go: "/images/oh%20yes%20geordie%20vape%20that.gif", wait: 2500 }],
-      ["BALDREN", { go: "https://jakedravioli.vecshift.co.uk/Images/blog/skinclip/baldren.png" }],
-      ["ANSWER", { go: "/alcrosia/" }],
-      ["PASSWORD", { say: "SUCCESS. OPENING VAULT...", go: rickroll, wait: 2000 }],
-      ["12345", { say: "SUCCESS. OPENING VAULT...", go: rickroll, wait: 2000 }],
-      ["GARDEKO", { go: "/images/gardeko.png" }],
-      ["HYPERWARE", { go: "/images/hyperware.png" }],
-      ["ANDREW", { go: "/images/andrew.webp" }],
-      ["INCOGNITRO", { go: "/incognitro/" }],
-      ["INCOGNITRO'S STRUT", { go: "https://chatgpt.com/" }],
-      ["DETERMINED", { go: "https://www.youtube.com/watch?v=usXhiWE2Uc0" }],
-      ["RESOLUTE", { go: "https://www.youtube.com/watch?v=usXhiWE2Uc0" }],
-      ["SYNTHWARE", { go: "/" }],
-      ["SKID", { popup: true }],
-      ["CAR", { say: "The acronym \"MU\" is short for \"Mysterious Utility\".", go: "https://en.wikipedia.org/wiki/Isuzu_MU", wait: 3500 }],
-      ["AXUREMN", { go: "https://en.wikipedia.org/wiki/Hell" }]
-    ]);
 
     const popup = document.getElementById("popup");
     const popupClose = document.getElementById("popupClose");
@@ -358,6 +333,7 @@ jakedravioli.vecshift.co.uk
     });
 
     let busy = false;
+    let acceptedTimer;
 
     function goTo(url) {
       location.href = url;
@@ -391,8 +367,10 @@ jakedravioli.vecshift.co.uk
 
       // message with nowhere to go, just show it
       if (!entry.go) {
+        input.classList.add("accepted");
         showStatus(entry.say, { seconds: 5 });
         input.value = "";
+        acceptedTimer = setTimeout(() => input.classList.remove("accepted"), 5000);
         return;
       }
 
@@ -407,7 +385,8 @@ jakedravioli.vecshift.co.uk
       }
     }
 
-    // anything not in the list above gets checked by the server
+    // every code is checked by the server
+    // go = where to send you, say = message shown first, wait = ms before going, error = decline with this message, popup = show the popup
     const vaultApi = "https://api.synthware.cc/vault/open";
 
     async function askVault(code) {
@@ -439,12 +418,13 @@ jakedravioli.vecshift.co.uk
       event.preventDefault();
       if (busy) return;
 
-      // Map lookup, so typing things like "constructor" can't match by accident
+      // clear the white border left over from the last message
+      clearTimeout(acceptedTimer);
+      input.classList.remove("accepted");
+
       // curly apostrophes (phones) count as normal ones, extra spaces are ignored
       const typed = input.value.trim().toUpperCase().replace(/[‘’ʼ`´]/g, "'").replace(/\s+/g, " ");
-      const entry = codes.get(typed);
 
-      if (entry) return openEntry(entry);
       if (!typed) return decline("incorrect.");
       askVault(typed);
     });
