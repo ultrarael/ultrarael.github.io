@@ -231,6 +231,34 @@ jakedravioli.vecshift.co.uk
       outline: none;
     }
 
+    /* finale: the form fades, then a picture from the vault hits and fades too */
+    .vault.fading .prompt,
+    .vault.fading .code-input {
+      opacity: 0;
+      transition: opacity 2.5s ease;
+    }
+
+    .vault.gone {
+      visibility: hidden;
+    }
+
+    .finale {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+      pointer-events: none;
+      animation: finale-out 7s ease-in forwards;
+    }
+
+    @keyframes finale-out {
+      0%, 25% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
     @keyframes pop-in {
       from { opacity: 0; transform: scale(0.85); }
       to   { opacity: 1; transform: scale(1); }
@@ -399,7 +427,43 @@ jakedravioli.vecshift.co.uk
       }, 450);
     }
 
+    let vaultTheme;
+
+    // css sent by the vault restyles this page until it's reloaded
+    function applyTheme(css) {
+      vaultTheme?.remove();
+      vaultTheme = document.createElement("style");
+      vaultTheme.textContent = css;
+      document.head.append(vaultTheme);
+    }
+
+    // everything shown or played here comes from the vault. there's no way back without a reload
+    function playFinale(entry) {
+      const picture = new Image();
+      picture.className = "finale";
+      picture.alt = "";
+      picture.src = entry.finale.image;
+      picture.addEventListener("animationend", () => picture.remove());
+      const sounds = entry.finale.sounds.map((source) => new Audio(source));
+
+      busy = true;
+      input.blur();
+      input.disabled = true;
+      showStatus(entry.say ?? "", { hold: true });
+      form.classList.add("fading");
+
+      setTimeout(() => {
+        document.body.append(picture);
+        sounds.forEach((sound) => sound.play().catch(() => {}));
+        // swap the page underneath while the picture covers it
+        form.classList.add("gone");
+        if (entry.css) applyTheme(entry.css);
+      }, 2800);
+    }
+
     function openEntry(entry) {
+      if (entry.finale) return playFinale(entry);
+      if (entry.css) applyTheme(entry.css);
       if (entry.error) return decline(entry.error, 3.2);
       if (entry.popup) return openPopup();
 
@@ -418,7 +482,7 @@ jakedravioli.vecshift.co.uk
       // message with nowhere to go, just show it
       if (!entry.go) {
         input.classList.add("accepted");
-        showStatus(entry.say, { seconds: 5 });
+        showStatus(entry.say ?? "", { seconds: 5 });
         input.value = "";
         acceptedTimer = setTimeout(() => input.classList.remove("accepted"), 5000);
         return;
@@ -436,7 +500,7 @@ jakedravioli.vecshift.co.uk
     }
 
     // every code is checked by the server
-    // go = where to send you, say = message shown first, wait = ms before going, error = decline with this message, popup = show the popup, html = show this html in a popup (with go: kicks you there after wait)
+    // go = where to send you, say = message shown first, wait = ms before going, error = decline with this message, popup = show the popup, html = show this html in a popup (with go: kicks you there after wait), css = restyle the page, finale = { image, sounds } for the big unlock
     const vaultApi = "https://api.synthware.cc/vault/open";
 
     async function askVault(code) {
@@ -449,7 +513,7 @@ jakedravioli.vecshift.co.uk
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ code }),
-          signal: AbortSignal.timeout(8000)
+          signal: AbortSignal.timeout(20000)
         });
         result = await response.json();
       } catch {
