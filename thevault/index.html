@@ -559,6 +559,33 @@ jakedravioli.vecshift.co.uk
     });
 
     window.addEventListener("click", () => input.focus());
+
+    // github pages lets browsers keep a page for 10 minutes, so check for a newer one ourselves
+    const loadedVersion = Date.parse(document.lastModified);
+
+    async function checkForUpdate() {
+      // never yank the page away mid-code, mid-popup or after something's been opened
+      const inUse = () => busy || input.value || vaultTheme || !popup.hidden;
+      if (document.hidden || inUse()) return;
+
+      try {
+        const response = await fetch(location.pathname, { method: "HEAD", cache: "no-store" });
+        const latest = response.headers.get("Last-Modified");
+        if (!response.ok || !latest || inUse()) return;
+
+        // only once per version, so it can never get stuck in a reload loop
+        if (Date.parse(latest) - loadedVersion < 2000) return;
+        if (sessionStorage.getItem("reloadedFor") === latest) return;
+        sessionStorage.setItem("reloadedFor", latest);
+        location.reload();
+      } catch {
+        // offline or storage blocked, just carry on with this copy
+      }
+    }
+
+    checkForUpdate();
+    document.addEventListener("visibilitychange", checkForUpdate);
+    setInterval(checkForUpdate, 60000);
   </script>
 
 </body>
