@@ -499,8 +499,14 @@ jakedravioli.vecshift.co.uk
       }
     }
 
+    // browsers only let a script close tabs it opened, so blank the rest
+    function closePage() {
+      window.close();
+      location.replace("about:blank");
+    }
+
     // every code is checked by the server
-    // go = where to send you, say = message shown first, wait = ms before going, error = decline with this message, popup = show the popup, html = show this html in a popup (with go: kicks you there after wait), css = restyle the page, secret = { image, sounds }
+    // close = shut the page, go = where to send you, say = message shown first, wait = ms before going, error = decline with this message, popup = show the popup, html = show this html in a popup (with go: kicks you there after wait), css = restyle the page, secret = { image, sounds }
     const vaultApi = "https://api.synthware.cc/vault/open";
 
     async function askVault(code) {
@@ -523,6 +529,7 @@ jakedravioli.vecshift.co.uk
         input.readOnly = false;
       }
 
+      if (result.close || result.info?.close) return closePage();
       if (result.limited) return decline("too many tries. wait a minute.", 3.2);
       if (!result.ok) return decline("incorrect.");
       openEntry(result.info);
