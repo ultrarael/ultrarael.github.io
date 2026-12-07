@@ -165,7 +165,7 @@ jakedravioli.vecshift.co.uk
       100% { opacity: 0; }
     }
 
-    /* popup (SKID) */
+    /* popup (SKID, and html sent by the vault) */
     .popup {
       position: fixed;
       inset: 0;
@@ -193,6 +193,17 @@ jakedravioli.vecshift.co.uk
       display: block;
       width: min(70vw, 18rem);
       height: auto;
+    }
+
+    .popup-box [hidden] {
+      display: none;
+    }
+
+    .popup-frame {
+      display: block;
+      width: min(85vw, 40rem);
+      height: min(75vh, 30rem);
+      border: 0;
     }
 
     .popup-close {
@@ -259,9 +270,9 @@ jakedravioli.vecshift.co.uk
   </form>
 
   <div class="popup" id="popup" hidden>
-    <div class="popup-box" role="dialog" aria-modal="true" aria-label="skid">
+    <div class="popup-box" role="dialog" aria-modal="true" aria-label="vault popup">
       <button class="popup-close" id="popupClose" type="button" aria-label="Close">X</button>
-      <img src="/images/derpzpillow.png" alt="a pillow">
+      <img id="popupImage" src="/images/derpzpillow.png" alt="a pillow">
     </div>
   </div>
 
@@ -305,8 +316,11 @@ jakedravioli.vecshift.co.uk
 
     const popup = document.getElementById("popup");
     const popupClose = document.getElementById("popupClose");
+    const popupImage = document.getElementById("popupImage");
+    let popupFrame;
 
     function openPopup() {
+      popupImage.hidden = false;
       popup.hidden = false;
       input.value = "";
       skidSound.currentTime = 0;
@@ -314,8 +328,31 @@ jakedravioli.vecshift.co.uk
       popupClose.focus();
     }
 
+    // sandboxed without same-origin, so the html can run but can't touch this page
+    function openHtml(html) {
+      const fullPage = /^\s*<(!doctype|html)/i.test(html);
+      const style = "<!DOCTYPE html><meta charset='utf-8'><style>body{margin:1rem;color:#ff3220;font-family:sans-serif;text-align:center}a{color:inherit}</style>";
+
+      popupFrame = document.createElement("iframe");
+      popupFrame.className = "popup-frame";
+      popupFrame.title = "vault popup";
+      popupFrame.setAttribute("sandbox", "allow-scripts allow-popups allow-popups-to-escape-sandbox");
+      popupFrame.allow = "autoplay";
+      popupFrame.srcdoc = fullPage ? html : style + html;
+
+      popupImage.hidden = true;
+      popupImage.after(popupFrame);
+      popup.hidden = false;
+      input.value = "";
+      popupClose.focus();
+    }
+
     function closePopup() {
+      // no closing it while you're getting kicked out
+      if (busy) return;
       popup.hidden = true;
+      // removing the frame also stops anything it was playing
+      popupFrame?.remove();
       skidSound.pause();
       skidSound.currentTime = 0;
       input.focus();
@@ -336,7 +373,8 @@ jakedravioli.vecshift.co.uk
     let acceptedTimer;
 
     function goTo(url) {
-      location.href = url;
+      // web links and site paths only, never javascript: links
+      if (/^(https:\/\/|\/)/.test(url)) location.href = url;
     }
 
     function showStatus(text, { hold = false, seconds = 1.4 } = {}) {
@@ -365,6 +403,18 @@ jakedravioli.vecshift.co.uk
       if (entry.error) return decline(entry.error, 3.2);
       if (entry.popup) return openPopup();
 
+      if (entry.html) {
+        openHtml(entry.html);
+        // html with a link: no way out, then off you go
+        if (entry.go) {
+          busy = true;
+          input.disabled = true;
+          popupClose.hidden = true;
+          setTimeout(() => goTo(entry.go), entry.wait);
+        }
+        return;
+      }
+
       // message with nowhere to go, just show it
       if (!entry.go) {
         input.classList.add("accepted");
@@ -386,7 +436,7 @@ jakedravioli.vecshift.co.uk
     }
 
     // every code is checked by the server
-    // go = where to send you, say = message shown first, wait = ms before going, error = decline with this message, popup = show the popup
+    // go = where to send you, say = message shown first, wait = ms before going, error = decline with this message, popup = show the popup, html = show this html in a popup (with go: kicks you there after wait)
     const vaultApi = "https://api.synthware.cc/vault/open";
 
     async function askVault(code) {
@@ -435,6 +485,8 @@ jakedravioli.vecshift.co.uk
       busy = false;
       input.readOnly = false;
       input.disabled = false;
+      popupClose.hidden = false;
+      if (!popup.hidden) closePopup();
       input.value = "";
       input.classList.remove("accepted", "denied");
       status.classList.remove("show", "hold");
