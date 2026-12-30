@@ -1,8 +1,8 @@
 const songs = [
-  "audio/Beowulf Battle.mp3",
-  "audio/Bury the Light.mp3",
-  "audio/Lock & Load.mp3",
-  "audio/Public Enemy.mp3",
+  "audios/Beowulf Battle.mp3",
+  "audios/Bury the Light.mp3",
+  "audios/Lock & Load.mp3",
+  "audios/Public Enemy.mp3",
 ];
 
 const last = localStorage.getItem("lastSong");
